@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useEffect, useActionState } from 'react';
-import { useFormStatus } from 'react-dom';
 import Image from 'next/image';
 import { handleImageScan, handleTextScan } from '@/app/actions';
 import { ScanResults } from '@/components/scan-results';
