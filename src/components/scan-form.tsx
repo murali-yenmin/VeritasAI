@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useRef, useEffect } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useState, useRef, useEffect, useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import Image from 'next/image';
 import { handleImageScan, handleTextScan } from '@/app/actions';
 import { ScanResults } from '@/components/scan-results';
@@ -26,8 +26,8 @@ export function ScanForm() {
   const textInputRef = useRef<HTMLTextAreaElement>(null);
   const { toast } = useToast();
 
-  const [imageState, imageFormAction] = useFormState(handleImageScan, null);
-  const [textState, textFormAction] = useFormState(handleTextScan, null);
+  const [imageState, imageFormAction] = useActionState(handleImageScan, null);
+  const [textState, textFormAction] = useActionState(handleTextScan, null);
 
   useEffect(() => {
     if (imageState?.result) {
