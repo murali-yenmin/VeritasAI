@@ -14,6 +14,7 @@ import { FileImage, FileText, Loader2, Upload, X } from 'lucide-react';
 import type { ImageAuthenticityScanOutput } from "@/ai/flows/image-authenticity-scan";
 import type { TextAuthenticityOutput } from "@/ai/flows/text-authenticity-scan";
 import { useToast } from "@/hooks/use-toast";
+import { useFormStatus } from 'react-dom';
 
 type FinalResult = (ImageAuthenticityScanOutput & { type: 'image' }) | (TextAuthenticityOutput & { type: 'text' });
 
@@ -25,8 +26,8 @@ export function ScanForm() {
   const textInputRef = useRef<HTMLTextAreaElement>(null);
   const { toast } = useToast();
 
-  const [imageState, imageFormAction] = useActionState(handleImageScan, null);
-  const [textState, textFormAction] = useActionState(handleTextScan, null);
+  const [imageState, imageFormAction, isImagePending] = useActionState(handleImageScan, null);
+  const [textState, textFormAction, isTextPending] = useActionState(handleTextScan, null);
 
   useEffect(() => {
     if (imageState?.result) {
@@ -77,8 +78,7 @@ export function ScanForm() {
     );
   }
 
-  const SubmitButton = () => {
-    const { pending } = useFormStatus();
+  const SubmitButton = ({ pending }: { pending: boolean }) => {
     return (
       <Button type="submit" disabled={pending} className="w-full sm:w-auto">
         {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Scan'}
@@ -125,7 +125,7 @@ export function ScanForm() {
                 )}
               </div>
               <div className="flex justify-end">
-                <SubmitButton />
+                <SubmitButton pending={isImagePending} />
               </div>
             </form>
           </TabsContent>
@@ -144,7 +144,7 @@ export function ScanForm() {
                 />
               </div>
               <div className="flex justify-end">
-                <SubmitButton />
+                <SubmitButton pending={isTextPending} />
               </div>
             </form>
           </TabsContent>
