@@ -1,5 +1,16 @@
-import { config } from 'dotenv';
-config();
+import { genkit } from 'genkit';
+import { googleAI } from '@genkit-ai/googleai';
+import { genkitNext } from '@genkit-ai/next';
 
-import '@/ai/flows/image-authenticity-scan.ts';
-import '@/ai/flows/text-authenticity-scan.ts';
+// Import flows
+import '../src/ai/flows/image-authenticity-scan';
+import '../src/ai/flows/text-authenticity-scan';
+
+export default genkit({
+  plugins: [
+    googleAI(),
+    genkitNext(),
+  ],
+  logLevel: 'debug',
+  enableTracingAndMetrics: true,
+});

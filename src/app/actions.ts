@@ -1,82 +1,43 @@
 'use server';
 
-import {
-  imageAuthenticityScan,
-  type ImageAuthenticityScanOutput,
-} from '@/ai/flows/image-authenticity-scan';
-import {
-  textAuthenticityScan,
-  type TextAuthenticityOutput,
-} from '@/ai/flows/text-authenticity-scan';
-import { z } from 'zod';
+import { imageAuthenticityScan } from "@/ai/flows/image-authenticity-scan";
+import { textAuthenticityScan } from "@/ai/flows/text-authenticity-scan";
 
-const readFileAsDataURI = (file: File): Promise<string> => {
-  const fileBuffer = Buffer.from(await file.arrayBuffer());
-  return `data:${file.type};base64,${fileBuffer.toString('base64')}`;
-};
+function toDataUri(buffer: Buffer, contentType: string): string {
+  return `data:${contentType};base64,${buffer.toString('base64')}`;
+}
 
-const imageSchema = z.object({
-  image: z.instanceof(File).refine(file => file.size > 0, 'Image is required.'),
-});
+export async function handleImageScan(prevState: any, formData: FormData) {
+  const imageFile = formData.get('image') as File | null;
+  
+  if (!imageFile || imageFile.size === 0) {
+    return { error: "Please provide an image file." };
+  }
 
-type ImageScanState = {
-  result: ImageAuthenticityScanOutput | null;
-  error: string | null;
-};
-
-export async function handleImageScan(
-  prevState: ImageScanState | null,
-  formData: FormData
-): Promise<ImageScanState> {
   try {
-    const validatedFields = imageSchema.safeParse({ image: formData.get('image') });
-
-    if (!validatedFields.success) {
-      return { result: null, error: validatedFields.error.errors[0].message };
-    }
-
-    const { image } = validatedFields.data;
-
-    if (!image.type.startsWith('image/')) {
-        return { result: null, error: 'Invalid file type. Please upload an image.'};
-    }
-
-    const photoDataUri = await readFileAsDataURI(image);
+    const imageBuffer = Buffer.from(await imageFile.arrayBuffer());
+    const photoDataUri = toDataUri(imageBuffer, imageFile.type);
+    
     const result = await imageAuthenticityScan({ photoDataUri });
-    return { result, error: null };
-  } catch (e) {
+    return { result };
+  } catch (e: any) {
     console.error(e);
-    const errorMessage = e instanceof Error ? e.message : 'An unknown error occurred.';
-    return { result: null, error: `Image scan failed: ${errorMessage}` };
+    return { error: e.message || "An unexpected error occurred during the scan." };
   }
 }
 
-const textSchema = z.object({
-  text: z.string().min(50, { message: 'Text must be at least 50 characters long.' }),
-});
+export async function handleTextScan(prevState: any, formData: FormData) {
+  const text = formData.get('text') as string | null;
 
-type TextScanState = {
-    result: TextAuthenticityOutput | null;
-    error: string | null;
-}
+  if (!text || text.trim().length === 0) {
+    return { error: "Please provide some text to analyze." };
+  }
 
-export async function handleTextScan(
-  prevState: TextScanState | null,
-  formData: FormData
-): Promise<TextScanState> {
-    try {
-        const validatedFields = textSchema.safeParse({ text: formData.get('text') });
-    
-        if (!validatedFields.success) {
-            return { result: null, error: validatedFields.error.errors[0].message };
-        }
-    
-        const { text } = validatedFields.data;
-        const result = await textAuthenticityScan({ text });
-        return { result, error: null };
-    } catch(e) {
-        console.error(e);
-        const errorMessage = e instanceof Error ? e.message : 'An unknown error occurred.';
-        return { result: null, error: `Text scan failed: ${errorMessage}` };
-    }
+  try {
+    const result = await textAuthenticityScan({ text });
+    return { result };
+  } catch (e: any) {
+    console.error(e);
+    return { error: e.message || "An unexpected error occurred during the scan." };
+  }
 }
